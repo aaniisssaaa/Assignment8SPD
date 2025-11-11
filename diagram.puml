@@ -1,0 +1,104 @@
+@startuml Visitor Pattern - Dessert Management System
+
+' Visitor interface
+interface DessertVisitor {
+    + visit_cake(cake: Cake): void
+    + visit_cookie(cookie: Cookie): void
+    + visit_pastry(pastry: Pastry): void
+}
+
+' Element interface
+abstract class DessertElement {
+    {abstract} + accept(visitor: DessertVisitor): void
+    {abstract} + get_name(): str
+}
+
+' Concrete Elements
+class Cake {
+    - _name: str
+    - _base_price: float
+    - _weight: float
+    - _has_nuts: bool
+    - _has_gluten: bool
+    + __init__(name: str, base_price: float, weight: float)
+    + accept(visitor: DessertVisitor): void
+    + get_name(): str
+    + base_price: float <<property>>
+    + weight: float <<property>>
+    + has_nuts: bool <<property>>
+    + has_gluten: bool <<property>>
+    + set_has_nuts(value: bool): void
+}
+
+class Cookie {
+    - _name: str
+    - _base_price: float
+    - _quantity: int
+    - _has_nuts: bool
+    - _has_gluten: bool
+    + __init__(name: str, base_price: float, quantity: int)
+    + accept(visitor: DessertVisitor): void
+    + get_name(): str
+    + base_price: float <<property>>
+    + quantity: int <<property>>
+    + has_nuts: bool <<property>>
+    + has_gluten: bool <<property>>
+}
+
+class Pastry {
+    - _name: str
+    - _base_price: float
+    - _pieces: int
+    - _has_nuts: bool
+    - _has_gluten: bool
+    + __init__(name: str, base_price: float, pieces: int)
+    + accept(visitor: DessertVisitor): void
+    + get_name(): str
+    + base_price: float <<property>>
+    + pieces: int <<property>>
+    + has_nuts: bool <<property>>
+    + has_gluten: bool <<property>>
+}
+
+' Concrete Visitors (examples)
+class PriceCalculatorVisitor {
+    - total_price: float
+    + visit_cake(cake: Cake): void
+    + visit_cookie(cookie: Cookie): void
+    + visit_pastry(pastry: Pastry): void
+    + get_total_price(): float
+}
+
+class AllergenCheckVisitor {
+    - has_allergens: bool
+    + visit_cake(cake: Cake): void
+    + visit_cookie(cookie: Cookie): void
+    + visit_pastry(pastry: Pastry): void
+    + has_allergens(): bool
+}
+
+' Relationships
+DessertElement <|-- Cake
+DessertElement <|-- Cookie
+DessertElement <|-- Pastry
+
+DessertVisitor <|.. PriceCalculatorVisitor
+DessertVisitor <|.. AllergenCheckVisitor
+
+DessertElement ..> DessertVisitor : accepts
+Cake ..> DessertVisitor : visitor.visit_cake(self)
+Cookie ..> DessertVisitor : visitor.visit_cookie(self)
+Pastry ..> DessertVisitor : visitor.visit_pastry(self)
+
+note right of DessertVisitor
+  Паттерн Visitor позволяет
+  добавлять новые операции
+  без изменения классов элементов
+end note
+
+note bottom of DessertElement
+  Каждый элемент принимает
+  посетителя через метод accept()
+end note
+
+@enduml
